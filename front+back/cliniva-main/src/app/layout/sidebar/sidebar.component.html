@@ -1,0 +1,103 @@
+<aside class="sidebar" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()" (click)="onSidebarClick($event)"
+       [class.expanded]="showExpanded">
+  <div class="sidebar-header" *ngIf="showExpanded && currentUser">
+    <div class="user-profile">
+      <img [src]="getUserImage()" [alt]="getUserName()" class="profile-image">
+      <h4 class="profile-name">{{ getUserName() }}</h4>
+      <p class="profile-role">{{ getUserRoleDisplay() }}</p>
+    </div>
+  </div>
+
+  <div class="sidebar-scroll">
+    <div class="menu-section" *ngIf="showExpanded">
+      <h6 class="section-title">MAIN</h6>
+    </div>
+    <div class="sidebar-menu">
+      <!-- Dashboard - All Users -->
+      <a routerLink="/dashboard" routerLinkActive="active" class="menu-item" [title]="translate('sidebar.dashboard')" (click)="onMenuItemClick()">
+        <i class="bi bi-grid"></i>
+        <span class="menu-text" *ngIf="showExpanded">{{ translate('sidebar.dashboard') }}</span>
+      </a>
+
+      <!-- Appointments - All Users -->
+      <a routerLink="/appointments" routerLinkActive="active" class="menu-item" [title]="translate('sidebar.appointments')" (click)="onMenuItemClick()">
+        <i class="bi bi-calendar-event"></i>
+        <span class="menu-text" *ngIf="showExpanded">{{ translate('sidebar.appointments') }}</span>
+      </a>
+
+      <!-- Notifications - All Users -->
+      <a routerLink="/notifications" routerLinkActive="active" class="menu-item" [title]="translate('sidebar.notifications')" (click)="onMenuItemClick()">
+        <i class="bi bi-bell"></i>
+        <span class="menu-text" *ngIf="showExpanded">{{ translate('sidebar.notifications') }}</span>
+      </a>
+
+      <!-- Prescriptions - Doctors and Patients (approved only) -->
+      <a routerLink="/prescriptions" routerLinkActive="active" class="menu-item"
+         *ngIf="hasRole(['doctor', 'patient', 'admin']) && isApproved()"
+         [title]="translate('sidebar.prescriptions')" (click)="onMenuItemClick()">
+        <i class="bi bi-file-medical"></i>
+        <span class="menu-text" *ngIf="showExpanded">{{ translate('sidebar.prescriptions') }}</span>
+      </a>
+
+      <!-- Drugs - Pharmacists and Admins (approved only) -->
+      <a routerLink="/drugs" routerLinkActive="active" class="menu-item"
+         *ngIf="hasRole(['pharmacist', 'admin']) && isApproved()"
+         [title]="translate('sidebar.pharmacy')" (click)="onMenuItemClick()">
+        <i class="bi bi-capsule"></i>
+        <span class="menu-text" *ngIf="showExpanded">{{ translate('sidebar.pharmacy') }}</span>
+      </a>
+
+      <!-- Drug Reservations - Patients, Pharmacists, and Admins (approved only) -->
+      <a routerLink="/drug-reservations" routerLinkActive="active" class="menu-item"
+         *ngIf="hasRole(['patient', 'pharmacist', 'admin']) && isApproved()"
+         [title]="translate('sidebar.drugReservations')" (click)="onMenuItemClick()">
+        <i class="bi bi-inbox"></i>
+        <span class="menu-text" *ngIf="showExpanded">{{ translate('sidebar.drugReservations') }}</span>
+      </a>
+
+      <!-- Doctor Schedules - Doctors and Admins (approved only) -->
+      <a routerLink="/doctor-schedules" routerLinkActive="active" class="menu-item"
+         *ngIf="hasRole(['doctor', 'admin']) && isApproved()"
+         [title]="translate('sidebar.doctorSchedules')" (click)="onMenuItemClick()">
+        <i class="bi bi-calendar-week"></i>
+        <span class="menu-text" *ngIf="showExpanded">{{ translate('sidebar.doctorSchedules') }}</span>
+      </a>
+
+      <!-- Pending Approval Message -->
+      <div class="pending-approval-message" *ngIf="!isApproved() && hasRole(['doctor', 'pharmacist'])">
+        <i class="bi bi-hourglass-split"></i>
+        <span class="menu-text" *ngIf="showExpanded">{{ translate('approval.waiting') }}</span>
+      </div>
+
+      <!-- Doctors - Admins only -->
+      <a routerLink="/doctors" routerLinkActive="active" class="menu-item"
+         *ngIf="hasRole(['admin'])"
+         [title]="translate('sidebar.doctors')" (click)="onMenuItemClick()">
+        <i class="bi bi-people-fill"></i>
+        <span class="menu-text" *ngIf="showExpanded">{{ translate('sidebar.doctors') }}</span>
+      </a>
+
+      <!-- Users Management - Admins only -->
+      <a routerLink="/users" routerLinkActive="active" class="menu-item"
+         *ngIf="hasRole(['admin'])"
+         [title]="translate('sidebar.usersManagement')" (click)="onMenuItemClick()">
+        <i class="bi bi-person-gear"></i>
+        <span class="menu-text" *ngIf="showExpanded">{{ translate('sidebar.usersManagement') }}</span>
+      </a>
+
+      <!-- Settings - All Users -->
+      <a routerLink="/settings" routerLinkActive="active" class="menu-item"
+         [title]="translate('sidebar.settings')" (click)="onMenuItemClick()">
+        <i class="bi bi-gear"></i>
+        <span class="menu-text" *ngIf="showExpanded">{{ translate('sidebar.settings') }}</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="sidebar-footer" *ngIf="currentUser">
+    <button class="logout-btn" (click)="logout()">
+      <i class="bi bi-power"></i>
+      <span class="menu-text" *ngIf="showExpanded">{{ translate('auth.logout') }}</span>
+    </button>
+  </div>
+</aside>

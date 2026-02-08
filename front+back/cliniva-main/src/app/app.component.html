@@ -1,0 +1,12 @@
+<div class="app-container">
+  <app-sidebar *ngIf="showLayout" [class.mobile-open]="sidebarOpen" [mobileOpen]="sidebarOpen"></app-sidebar>
+  <div class="sidebar-overlay" *ngIf="showLayout && sidebarOpen" (click)="closeSidebar()"></div>
+
+  <div class="main-content" [class.full-width]="!showLayout" [class.sidebar-open]="sidebarOpen">
+    <app-navbar *ngIf="showLayout" (toggleSidebar)="toggleSidebar()"></app-navbar>
+
+    <div class="content-area">
+      <router-outlet />
+    </div>
+  </div>
+</div>

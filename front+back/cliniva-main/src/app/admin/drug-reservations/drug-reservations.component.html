@@ -1,0 +1,247 @@
+<div class="drug-reservations-container" [attr.dir]="translationService.getDirection()">
+  <div class="page-header">
+    <h2>{{ translate('drugReservations.title') }}</h2>
+    <button class="btn btn-primary" (click)="toggleForm()" *ngIf="viewMode === 'my' && canShowNewReservationButton">
+      <i class="bi bi-plus-circle"></i>
+      {{ showForm ? translate('common.cancel') : translate('drugReservations.newReservation') }}
+    </button>
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage" role="alert">
+    <i class="bi bi-check-circle"></i> {{ successMessage }}
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMessage" role="alert">
+    <i class="bi bi-exclamation-circle"></i> {{ errorMessage }}
+  </div>
+
+  <!-- View Mode Tabs -->
+  <div class="view-tabs">
+    <button 
+      class="view-tab" 
+      [class.active]="viewMode === 'my'"
+      (click)="switchView('my')">
+      {{ translate('drugReservations.myReservations') }}
+    </button>
+    <button 
+      class="view-tab" 
+      [class.active]="viewMode === 'pending'"
+      (click)="switchView('pending')">
+      {{ translate('drugReservations.pendingReservations') }}
+    </button>
+  </div>
+
+  <!-- Reservation Form (للمرضى والادمن فقط) -->
+  <div class="reservation-form-card" *ngIf="showForm && viewMode === 'my' && canShowNewReservationButton">
+    <h3>{{ translate('drugReservations.newReservation') }}</h3>
+    <form [formGroup]="reservationForm" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>{{ translate('drugReservations.drug') }} *</label>
+            <select
+              formControlName="drug_id"
+              class="form-control"
+              [class.is-invalid]="reservationForm.get('drug_id')?.invalid && reservationForm.get('drug_id')?.touched"
+            >
+              <option value="">{{ translate('drugReservations.selectDrug') }}</option>
+              <option *ngFor="let drug of drugs" [value]="drug.id">
+                {{ drug.name }} (Stock: {{ drug.stock }})
+              </option>
+            </select>
+            <div class="invalid-feedback" *ngIf="reservationForm.get('drug_id')?.invalid && reservationForm.get('drug_id')?.touched">
+              {{ translate('drugReservations.drugRequired') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>{{ translate('drugReservations.quantity') }} *</label>
+            <input
+              type="number"
+              formControlName="quantity"
+              class="form-control"
+              [class.is-invalid]="reservationForm.get('quantity')?.invalid && reservationForm.get('quantity')?.touched"
+              [placeholder]="translate('drugReservations.quantityPlaceholder')"
+              min="1"
+            />
+            <div class="invalid-feedback" *ngIf="reservationForm.get('quantity')?.invalid && reservationForm.get('quantity')?.touched">
+              {{ translate('drugReservations.quantityRequired') }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>{{ translate('drugReservations.notes') }}</label>
+        <textarea
+          formControlName="notes"
+          class="form-control"
+          rows="3"
+          [placeholder]="translate('drugReservations.notesPlaceholder')"
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+          <span *ngIf="!isSubmitting">{{ translate('drugReservations.newReservation') }}</span>
+          <span *ngIf="isSubmitting">
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            {{ translate('common.saving') }}
+          </span>
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="resetForm()">{{ translate('common.cancel') }}</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Reservations List -->
+  <div class="reservations-list">
+    <div class="card" *ngIf="isLoading">
+      <div class="card-body text-center">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3">{{ translate('drugReservations.loading') }}</p>
+      </div>
+    </div>
+
+    <div class="reservations-grid" *ngIf="!isLoading">
+      <div class="reservation-card" *ngFor="let reservation of reservations">
+        <div class="reservation-header">
+          <div class="reservation-info">
+            <h4>{{ reservation.drug?.name || translate('drugReservations.unknownDrug') }}</h4>
+            <p class="text-muted" *ngIf="viewMode === 'pending'">
+              {{ translate('drugReservations.patient') }} {{ reservation.patient?.name || 'N/A' }}
+            </p>
+          </div>
+          <span class="status-badge" [ngClass]="getStatusClass(reservation.status)">
+            {{ getStatusText(reservation.status) }}
+          </span>
+        </div>
+
+        <div class="reservation-body">
+          <div class="info-row">
+            <i class="bi bi-capsules"></i>
+            <span><strong>{{ translate('drugReservations.quantityLabel') }}</strong> {{ reservation.quantity }} {{ translate('drugs.units') }}</span>
+          </div>
+          <div class="info-row" *ngIf="reservation.priority">
+            <i class="bi bi-list-ol"></i>
+            <span><strong>{{ translate('drugReservations.priority') }}</strong> #{{ reservation.priority }}</span>
+          </div>
+          <div class="info-row" *ngIf="reservation.notes">
+            <i class="bi bi-file-text"></i>
+            <span><strong>{{ translate('drugReservations.notesLabel') }}</strong> {{ reservation.notes }}</span>
+          </div>
+          <div class="info-row" *ngIf="reservation.created_at">
+            <i class="bi bi-calendar"></i>
+            <span><strong>{{ translate('drugReservations.date') }}</strong> {{ reservation.created_at | date:'short' }}</span>
+          </div>
+        </div>
+
+        <div class="reservation-actions" *ngIf="viewMode === 'my' && (reservation.status === 'pending' || reservation.status === 'pending_approval')">
+          <button class="btn btn-sm btn-danger" (click)="cancelReservation(reservation.id!)" *ngIf="reservation.id">
+            <i class="bi bi-x-circle"></i> {{ translate('drugReservations.cancel') }}
+          </button>
+        </div>
+
+        <div class="reservation-actions" *ngIf="viewMode === 'pending' && reservation.status === 'pending_approval'">
+          <button class="btn btn-sm btn-info me-2" (click)="viewPatientPrescriptions(reservation)" *ngIf="reservation.patient?.id || reservation.patient_id">
+            <i class="bi bi-file-medical"></i> {{ translate('drugReservations.viewPrescriptions') }}
+          </button>
+          <button class="btn btn-sm btn-success me-2" (click)="approveReservation(reservation.id!)" *ngIf="reservation.id">
+            <i class="bi bi-check-circle"></i> {{ translate('drugReservations.approve') }}
+          </button>
+          <button class="btn btn-sm btn-danger" (click)="rejectReservation(reservation.id!)" *ngIf="reservation.id">
+            <i class="bi bi-x-circle"></i> {{ translate('drugReservations.reject') }}
+          </button>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="reservations.length === 0">
+        <i class="bi bi-inbox"></i>
+        <p>{{ translate('drugReservations.empty') }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Patient Prescriptions Modal/View (for Pharmacist) -->
+  <div *ngIf="selectedReservation && viewMode === 'pending'" class="prescriptions-view mt-4">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+          <h5>{{ translate('drugReservations.patientPrescriptions') }} - {{ selectedReservation.patient?.name || 'N/A' }}</h5>
+          <p class="text-muted mb-0" *ngIf="selectedReservation.patient?.email">
+            <i class="bi bi-envelope"></i> {{ selectedReservation.patient.email }}
+          </p>
+        </div>
+        <button class="btn btn-sm btn-secondary" (click)="closePrescriptions()">
+          <i class="bi bi-x"></i> {{ translate('common.close') }}
+        </button>
+      </div>
+      <div class="card-body">
+        <div *ngIf="isLoadingPrescriptions" class="text-center py-3">
+          <div class="spinner-border text-primary"></div>
+          <p class="mt-3">{{ translate('common.loading') }}</p>
+        </div>
+        <div *ngIf="!isLoadingPrescriptions">
+          <div *ngIf="patientPrescriptions.length === 0" class="alert alert-info">
+            <i class="bi bi-info-circle"></i> {{ translate('drugReservations.noPrescriptions') }}
+          </div>
+          <div *ngIf="patientPrescriptions.length > 0" class="prescriptions-list">
+            <div class="prescription-card mb-3" *ngFor="let prescription of patientPrescriptions">
+              <div class="prescription-header">
+                <div>
+                  <h6>
+                    <i class="bi bi-person-badge"></i> 
+                    {{ translate('drugReservations.doctor') }}: {{ prescription.doctor?.name || 'N/A' }}
+                  </h6>
+                  <p class="text-muted mb-0">
+                    <i class="bi bi-calendar"></i> {{ prescription.created_at | date:'short' }}
+                  </p>
+                </div>
+                <span class="badge" [ngClass]="{
+                  'bg-primary': prescription.status === 'new',
+                  'bg-warning': prescription.status === 'in_progress',
+                  'bg-success': prescription.status === 'completed'
+                }">
+                  {{ prescription.status }}
+                </span>
+              </div>
+              <div class="prescription-body">
+                <div *ngIf="prescription.notes" class="prescription-notes mb-3">
+                  <strong><i class="bi bi-file-text"></i> {{ translate('drugReservations.prescriptionNotes') }}:</strong>
+                  <p class="mt-2">{{ prescription.notes }}</p>
+                </div>
+                <div *ngIf="prescription.items && prescription.items.length > 0" class="prescription-items">
+                  <strong><i class="bi bi-capsules"></i> {{ translate('drugReservations.prescriptionItems') }}:</strong>
+                  <ul class="list-group mt-2">
+                    <li class="list-group-item" *ngFor="let item of prescription.items">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                          <strong>{{ item.drug?.name || 'N/A' }}</strong>
+                          <span class="ms-2">- {{ translate('drugReservations.quantityLabel') }}: {{ item.quantity }} {{ translate('drugs.units') }}</span>
+                        </div>
+                        <span class="badge" [ngClass]="item.is_available ? 'bg-success' : 'bg-warning'">
+                          {{ item.is_available ? translate('drugReservations.available') : translate('drugReservations.notAvailable') }}
+                        </span>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+                <div *ngIf="prescription.image_path" class="prescription-image mt-3">
+                  <strong><i class="bi bi-image"></i> {{ translate('drugReservations.prescriptionImage') }}:</strong>
+                  <div class="mt-2">
+                    <img [src]="prescription.image_path" alt="Prescription" class="img-thumbnail" style="max-width: 300px;">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

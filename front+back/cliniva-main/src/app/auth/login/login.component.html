@@ -1,0 +1,83 @@
+<div class="login-container" [attr.dir]="translationService.getDirection()">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="logo-wrapper">
+        <i class="bi bi-hospital"></i>
+      </div>
+      <h2>{{ translate('auth.loginTitle') }}</h2>
+      <p>{{ translate('auth.welcome') }}</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <div class="form-group">
+        <label for="email">{{ translate('auth.email') }}</label>
+        <div class="input-wrapper">
+          <i class="bi bi-envelope input-icon"></i>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            class="form-control"
+            [class.is-invalid]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
+            [placeholder]="translate('auth.emailPlaceholder')"
+          />
+        </div>
+        <div class="invalid-feedback" *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+          <span *ngIf="loginForm.get('email')?.errors?.['required']">{{ translate('auth.emailRequired') }}</span>
+          <span *ngIf="loginForm.get('email')?.errors?.['email']">{{ translate('auth.emailInvalid') }}</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">{{ translate('auth.password') }}</label>
+        <div class="input-wrapper">
+          <i class="bi bi-lock input-icon"></i>
+          <input
+            type="password"
+            id="password"
+            formControlName="password"
+            class="form-control"
+            [class.is-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+            [placeholder]="translate('auth.passwordPlaceholder')"
+          />
+        </div>
+        <div class="invalid-feedback" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+          <span *ngIf="loginForm.get('password')?.errors?.['required']">{{ translate('auth.passwordRequired') }}</span>
+          <span *ngIf="loginForm.get('password')?.errors?.['minlength']">{{ translate('auth.passwordMinLength') }}</span>
+        </div>
+      </div>
+
+      <div class="form-options">
+        <label class="remember-me">
+          <input type="checkbox" />
+          <span>{{ translationService.isRTL() ? 'تذكرني' : 'Remember me' }}</span>
+        </label>
+        <a href="#" class="forgot-password">{{ translationService.isRTL() ? 'نسيت كلمة المرور؟' : 'Forgot password?' }}</a>
+      </div>
+
+      <div class="error-message" *ngIf="errorMessage">
+        <i class="bi bi-exclamation-circle"></i>
+        {{ errorMessage }}
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-primary btn-login"
+        [disabled]="isLoading"
+      >
+        <span *ngIf="!isLoading">
+          <i class="bi bi-box-arrow-in-right me-2"></i>
+          {{ translate('auth.login') }}
+        </span>
+        <span *ngIf="isLoading">
+          <span class="spinner-border spinner-border-sm me-2"></span>
+          {{ translate('auth.verifying') }}
+        </span>
+      </button>
+
+      <div class="register-link">
+        <p>{{ translate('auth.noAccount') }} <a routerLink="/register">{{ translate('auth.createAccount') }}</a></p>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,226 @@
+<div class="doctor-schedules-container" [attr.dir]="translationService.getDirection()">
+  <div class="page-header">
+    <h2>{{ translate('schedules.title') }}</h2>
+    <button class="btn btn-primary" (click)="toggleForm()">
+      <i class="bi bi-plus-circle"></i>
+      {{ showForm ? translate('common.cancel') : translate('schedules.addNew') }}
+    </button>
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage" role="alert">
+    <i class="bi bi-check-circle"></i> {{ successMessage }}
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMessage" role="alert">
+    <i class="bi bi-exclamation-circle"></i> {{ errorMessage }}
+  </div>
+
+  <!-- Schedule Form -->
+  <div class="schedule-form-card" *ngIf="showForm">
+    <h3>{{ selectedSchedule ? translate('schedules.edit') : translate('schedules.addNew') }}</h3>
+    <form [formGroup]="scheduleForm" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <!-- Doctor Selection (only for admin) -->
+        <div class="col-md-6" *ngIf="userRole === 'admin'">
+          <div class="form-group">
+            <label>{{ translate('schedules.doctor') }} *</label>
+            <select
+              formControlName="doctor_id"
+              class="form-control"
+              [class.is-invalid]="scheduleForm.get('doctor_id')?.invalid && scheduleForm.get('doctor_id')?.touched"
+            >
+              <option value="">{{ translate('schedules.selectDoctor') }}</option>
+              <option *ngFor="let doctor of doctors" [value]="doctor.id">
+                {{ doctor.name }}
+              </option>
+            </select>
+            <div class="invalid-feedback" *ngIf="scheduleForm.get('doctor_id')?.invalid && scheduleForm.get('doctor_id')?.touched">
+              {{ translate('schedules.doctorRequired') }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Doctor Name Display (for doctors) -->
+        <div class="col-md-6" *ngIf="userRole === 'doctor'">
+          <div class="form-group">
+            <label>{{ translate('schedules.doctor') }}</label>
+            <input
+              type="text"
+              [value]="getCurrentUserName()"
+              class="form-control"
+              disabled
+            />
+            <small class="form-text text-muted">{{ translate('schedules.yourSchedule') }}</small>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>{{ translate('schedules.date') }} *</label>
+            <input
+              type="date"
+              formControlName="date"
+              class="form-control"
+              [class.is-invalid]="scheduleForm.get('date')?.invalid && scheduleForm.get('date')?.touched"
+              [min]="getTodayDate()"
+            />
+            <div class="invalid-feedback" *ngIf="scheduleForm.get('date')?.invalid && scheduleForm.get('date')?.touched">
+              {{ translate('schedules.dateRequired') }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>{{ translate('schedules.maxAppointments') }} *</label>
+            <input
+              type="number"
+              formControlName="max_appointments"
+              class="form-control"
+              [class.is-invalid]="scheduleForm.get('max_appointments')?.invalid && scheduleForm.get('max_appointments')?.touched"
+              min="1"
+              max="100"
+              [placeholder]="translate('schedules.maxAppointmentsPlaceholder')"
+            />
+            <div class="invalid-feedback" *ngIf="scheduleForm.get('max_appointments')?.invalid && scheduleForm.get('max_appointments')?.touched">
+              {{ translate('schedules.maxAppointmentsRequired') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>{{ translate('schedules.startTime') }}</label>
+            <input
+              type="time"
+              formControlName="start_time"
+              class="form-control"
+            />
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>{{ translate('schedules.endTime') }}</label>
+            <input
+              type="time"
+              formControlName="end_time"
+              class="form-control"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>{{ translate('schedules.appointmentDuration') }}</label>
+            <input
+              type="number"
+              formControlName="appointment_duration"
+              class="form-control"
+              min="15"
+              max="120"
+              [placeholder]="translate('schedules.durationPlaceholder')"
+            />
+            <small class="form-text text-muted">{{ translate('schedules.durationNote') }}</small>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="form-check-label">
+              <input
+                type="checkbox"
+                formControlName="is_available"
+                class="form-check-input"
+              />
+              {{ translate('schedules.available') }}
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+          <span *ngIf="!isSubmitting">{{ selectedSchedule ? translate('common.update') : translate('common.create') }}</span>
+          <span *ngIf="isSubmitting">
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            {{ translate('common.saving') }}
+          </span>
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="resetForm()">{{ translate('common.cancel') }}</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Schedules List -->
+  <div class="schedules-list">
+    <div class="card" *ngIf="isLoading">
+      <div class="card-body text-center">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">{{ translate('common.loading') }}</span>
+        </div>
+        <p class="mt-3">{{ translate('schedules.loading') }}</p>
+      </div>
+    </div>
+
+    <div class="schedules-grid" *ngIf="!isLoading">
+      <div class="schedule-card" *ngFor="let schedule of schedules">
+        <div class="schedule-header">
+          <div class="schedule-info">
+            <h4 *ngIf="userRole === 'admin'">{{ schedule.doctor_name || translate('schedules.unknownDoctor') }}</h4>
+            <h4 *ngIf="userRole === 'doctor'">{{ translate('schedules.mySchedule') }}</h4>
+            <p class="text-muted">{{ schedule.date | date:'fullDate' }}</p>
+          </div>
+          <span class="availability-badge" [ngClass]="schedule.is_available ? 'available' : 'unavailable'">
+            {{ schedule.is_available ? translate('schedules.available') : translate('schedules.unavailable') }}
+          </span>
+        </div>
+
+        <div class="schedule-body">
+          <div class="info-row">
+            <i class="bi bi-calendar"></i>
+            <span><strong>{{ translate('schedules.date') }}:</strong> {{ schedule.date | date:'shortDate' }}</span>
+          </div>
+          <div class="info-row">
+            <i class="bi bi-clock"></i>
+            <span><strong>{{ translate('schedules.time') }}:</strong> {{ schedule.start_time }} - {{ schedule.end_time }}</span>
+          </div>
+          <div class="info-row">
+            <i class="bi bi-people"></i>
+            <span><strong>{{ translate('schedules.maxAppointments') }}:</strong> {{ schedule.max_appointments }}</span>
+          </div>
+          <div class="info-row">
+            <i class="bi bi-check-circle"></i>
+            <span><strong>{{ translate('schedules.booked') }}:</strong> {{ schedule.booked_count || 0 }} / {{ schedule.max_appointments }}</span>
+          </div>
+          <div class="info-row">
+            <i class="bi bi-hourglass-split"></i>
+            <span><strong>{{ translate('schedules.availableSlots') }}:</strong> {{ schedule.available_slots || 0 }}</span>
+          </div>
+          <div class="info-row">
+            <i class="bi bi-stopwatch"></i>
+            <span><strong>{{ translate('schedules.duration') }}:</strong> {{ schedule.appointment_duration }} {{ translate('schedules.minutes') }}</span>
+          </div>
+        </div>
+
+        <div class="schedule-actions">
+          <button class="btn btn-sm btn-primary" (click)="editSchedule(schedule)">
+            <i class="bi bi-pencil"></i> {{ translate('common.edit') }}
+          </button>
+          <button class="btn btn-sm btn-danger" (click)="deleteSchedule(schedule.id)" *ngIf="schedule.id">
+            <i class="bi bi-trash"></i> {{ translate('common.delete') }}
+          </button>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="schedules.length === 0">
+        <i class="bi bi-calendar-x"></i>
+        <p>{{ translate('schedules.empty') }}</p>
+      </div>
+    </div>
+  </div>
+</div>

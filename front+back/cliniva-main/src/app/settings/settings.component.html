@@ -1,0 +1,160 @@
+<div class="settings-container" [attr.dir]="translationService.getDirection()">
+  <div class="page-header">
+    <h2>{{ translate('settings.title') }}</h2>
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage" role="alert">
+    <i class="bi bi-check-circle"></i> {{ successMessage }}
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMessage" role="alert">
+    <i class="bi bi-exclamation-circle"></i> {{ errorMessage }}
+  </div>
+
+  <div class="settings-grid">
+    <!-- Profile Settings -->
+    <div class="settings-card">
+      <div class="card-header">
+        <h3>
+          <i class="bi bi-person-circle"></i>
+          {{ translate('settings.profileSettings') }}
+        </h3>
+      </div>
+      <div class="card-body">
+        <form [formGroup]="profileForm" (ngSubmit)="onSubmitProfile()">
+          <!-- Profile Image -->
+          <div class="profile-image-section">
+            <div class="image-preview">
+              <img [src]="profileImagePreview || getDefaultImage()" [alt]="currentUser?.name || 'User'" class="profile-preview-img">
+            </div>
+            <div class="image-upload">
+              <label class="upload-label">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/jpg,image/png,image/gif"
+                  (change)="onImageSelected($any($event))"
+                  class="file-input"
+                />
+                <i class="bi bi-camera"></i>
+                {{ translate('settings.changeImage') }}
+              </label>
+              <small class="text-muted d-block mt-2">{{ translate('settings.imageOptional') }}</small>
+            </div>
+          </div>
+
+          <!-- Name -->
+          <div class="form-group">
+            <label>{{ translate('common.name') }} *</label>
+            <input
+              type="text"
+              formControlName="name"
+              class="form-control"
+              [class.is-invalid]="profileForm.get('name')?.invalid && profileForm.get('name')?.touched"
+              [placeholder]="translate('settings.namePlaceholder')"
+            />
+            <div class="invalid-feedback" *ngIf="profileForm.get('name')?.invalid && profileForm.get('name')?.touched">
+              <span *ngIf="profileForm.get('name')?.errors?.['required']">{{ translate('settings.nameRequired') }}</span>
+              <span *ngIf="profileForm.get('name')?.errors?.['minlength']">{{ translate('settings.nameMinLength') }}</span>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label>{{ translate('common.email') }} *</label>
+            <input
+              type="email"
+              formControlName="email"
+              class="form-control"
+              [class.is-invalid]="profileForm.get('email')?.invalid && profileForm.get('email')?.touched"
+              [placeholder]="translate('settings.emailPlaceholder')"
+            />
+            <div class="invalid-feedback" *ngIf="profileForm.get('email')?.invalid && profileForm.get('email')?.touched">
+              <span *ngIf="profileForm.get('email')?.errors?.['required']">{{ translate('settings.emailRequired') }}</span>
+              <span *ngIf="profileForm.get('email')?.errors?.['email']">{{ translate('settings.emailInvalid') }}</span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="isSubmittingProfile">
+              <span *ngIf="!isSubmittingProfile">{{ translate('settings.updateProfile') }}</span>
+              <span *ngIf="isSubmittingProfile">
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                {{ translate('common.saving') }}
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Password Settings -->
+    <div class="settings-card">
+      <div class="card-header">
+        <h3>
+          <i class="bi bi-shield-lock"></i>
+          {{ translate('settings.passwordSettings') }}
+        </h3>
+      </div>
+      <div class="card-body">
+        <form [formGroup]="passwordForm" (ngSubmit)="onSubmitPassword()">
+          <!-- Current Password -->
+          <div class="form-group">
+            <label>{{ translate('settings.currentPassword') }} *</label>
+            <input
+              type="password"
+              formControlName="current_password"
+              class="form-control"
+              [class.is-invalid]="passwordForm.get('current_password')?.invalid && passwordForm.get('current_password')?.touched"
+              [placeholder]="translate('settings.currentPasswordPlaceholder')"
+            />
+            <div class="invalid-feedback" *ngIf="passwordForm.get('current_password')?.invalid && passwordForm.get('current_password')?.touched">
+              {{ translate('settings.currentPasswordRequired') }}
+            </div>
+          </div>
+
+          <!-- New Password -->
+          <div class="form-group">
+            <label>{{ translate('settings.newPassword') }} *</label>
+            <input
+              type="password"
+              formControlName="new_password"
+              class="form-control"
+              [class.is-invalid]="passwordForm.get('new_password')?.invalid && passwordForm.get('new_password')?.touched"
+              [placeholder]="translate('settings.newPasswordPlaceholder')"
+            />
+            <div class="invalid-feedback" *ngIf="passwordForm.get('new_password')?.invalid && passwordForm.get('new_password')?.touched">
+              <span *ngIf="passwordForm.get('new_password')?.errors?.['required']">{{ translate('settings.newPasswordRequired') }}</span>
+              <span *ngIf="passwordForm.get('new_password')?.errors?.['minlength']">{{ translate('settings.newPasswordMinLength') }}</span>
+            </div>
+          </div>
+
+          <!-- Confirm New Password -->
+          <div class="form-group">
+            <label>{{ translate('settings.confirmNewPassword') }} *</label>
+            <input
+              type="password"
+              formControlName="new_password_confirmation"
+              class="form-control"
+              [class.is-invalid]="passwordForm.get('new_password_confirmation')?.invalid && passwordForm.get('new_password_confirmation')?.touched"
+              [placeholder]="translate('settings.confirmNewPasswordPlaceholder')"
+            />
+            <div class="invalid-feedback" *ngIf="passwordForm.get('new_password_confirmation')?.invalid && passwordForm.get('new_password_confirmation')?.touched">
+              <span *ngIf="passwordForm.get('new_password_confirmation')?.errors?.['required']">{{ translate('settings.confirmPasswordRequired') }}</span>
+              <span *ngIf="passwordForm.get('new_password_confirmation')?.errors?.['passwordMismatch']">{{ translate('settings.passwordMismatch') }}</span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="isSubmittingPassword">
+              <span *ngIf="!isSubmittingPassword">{{ translate('settings.changePassword') }}</span>
+              <span *ngIf="isSubmittingPassword">
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                {{ translate('common.saving') }}
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

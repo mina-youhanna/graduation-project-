@@ -1,0 +1,166 @@
+<div class="drugs-container" [attr.dir]="translationService.getDirection()">
+  <div class="page-header">
+    <h2>{{ translate('drugs.title') }}</h2>
+    <button class="btn btn-primary" (click)="toggleForm()">
+      <i class="bi bi-plus-circle"></i>
+      {{ showForm ? translate('common.cancel') : translate('drugs.addNew') }}
+    </button>
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage" role="alert">
+    <i class="bi bi-check-circle"></i> {{ successMessage }}
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMessage" role="alert">
+    <i class="bi bi-exclamation-circle"></i> {{ errorMessage }}
+  </div>
+
+  <!-- Add Stock Form -->
+  <div class="drug-form-card" *ngIf="showAddStockForm">
+    <h3>{{ translate('drugs.addStockTo') }} {{ selectedDrugForStock?.name }}</h3>
+    <form [formGroup]="addStockForm" (ngSubmit)="onAddStock()">
+      <div class="form-group">
+            <label>{{ translate('drugs.quantityToAdd') }} *</label>
+            <input
+              type="number"
+              formControlName="add_stock"
+              class="form-control"
+              [class.is-invalid]="addStockForm.get('add_stock')?.invalid && addStockForm.get('add_stock')?.touched"
+              [placeholder]="translate('drugs.quantityPlaceholder')"
+              min="1"
+            />
+            <div class="invalid-feedback" *ngIf="addStockForm.get('add_stock')?.invalid && addStockForm.get('add_stock')?.touched">
+              {{ translate('drugs.quantityRequired') }}
+            </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+          <span *ngIf="!isSubmitting">{{ translate('drugs.addStock') }}</span>
+          <span *ngIf="isSubmitting">
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            {{ translate('drugs.adding') }}
+          </span>
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="resetAddStockForm()">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Drug Form -->
+  <div class="drug-form-card" *ngIf="showForm">
+    <h3>{{ selectedDrug ? translate('drugs.edit') : translate('drugs.addNew') }}</h3>
+    <form [formGroup]="drugForm" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>{{ translate('drugs.name') }} *</label>
+            <input
+              type="text"
+              formControlName="name"
+              class="form-control"
+              [class.is-invalid]="drugForm.get('name')?.invalid && drugForm.get('name')?.touched"
+              [placeholder]="translate('drugs.namePlaceholder')"
+            />
+            <div class="invalid-feedback" *ngIf="drugForm.get('name')?.invalid && drugForm.get('name')?.touched">
+              {{ translate('drugs.nameRequired') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>{{ translate('drugs.stock') }} *</label>
+            <input
+              type="number"
+              formControlName="stock"
+              class="form-control"
+              [class.is-invalid]="drugForm.get('stock')?.invalid && drugForm.get('stock')?.touched"
+              [placeholder]="translate('drugs.stockPlaceholder')"
+              min="0"
+            />
+            <div class="invalid-feedback" *ngIf="drugForm.get('stock')?.invalid && drugForm.get('stock')?.touched">
+              {{ translate('drugs.stockRequired') }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>{{ translate('drugs.description') }}</label>
+        <textarea
+          formControlName="description"
+          class="form-control"
+          rows="3"
+          [placeholder]="translate('drugs.descriptionPlaceholder')"
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+          <span *ngIf="!isSubmitting">{{ selectedDrug ? translate('prescriptions.update') : translate('prescriptions.create') }}</span>
+          <span *ngIf="isSubmitting">
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            {{ translate('prescriptions.saving') }}
+          </span>
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="resetForm()">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Drugs List -->
+  <div class="drugs-list">
+    <div class="card" *ngIf="isLoading">
+      <div class="card-body text-center">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3">{{ translate('drugs.loading') }}</p>
+      </div>
+    </div>
+
+    <div class="drugs-grid" *ngIf="!isLoading">
+      <div class="drug-card" *ngFor="let drug of drugs">
+        <div class="drug-header">
+          <div class="drug-info">
+            <h4>{{ drug.name }}</h4>
+            <p class="text-muted" *ngIf="drug.description">{{ drug.description }}</p>
+          </div>
+          <span class="stock-badge" [ngClass]="getStockClass(drug.stock)">
+            {{ drug.stock }} {{ translate('drugs.units') }}
+          </span>
+        </div>
+
+        <div class="drug-body">
+          <div class="info-row">
+            <i class="bi bi-box-seam"></i>
+            <span><strong>{{ translate('drugs.stockLabel') }}</strong> {{ drug.stock }} {{ translate('drugs.units') }}</span>
+          </div>
+          <div class="info-row" *ngIf="drug.created_at">
+            <i class="bi bi-calendar"></i>
+            <span><strong>{{ translate('drugs.added') }}</strong> {{ drug.created_at | date:'short' }}</span>
+          </div>
+        </div>
+
+        <div class="drug-actions">
+          <button class="btn btn-sm btn-success" (click)="openAddStockForm(drug)">
+            <i class="bi bi-plus-circle"></i> {{ translate('drugs.addStock') }}
+          </button>
+          <button class="btn btn-sm btn-primary" (click)="editDrug(drug)">
+            <i class="bi bi-pencil"></i> {{ translate('common.edit') }}
+          </button>
+          <button class="btn btn-sm btn-danger" (click)="deleteDrug(drug.id!)" *ngIf="drug.id">
+            <i class="bi bi-trash"></i> {{ translate('common.delete') }}
+          </button>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="drugs.length === 0">
+        <i class="bi bi-capsules"></i>
+        <p>{{ translate('drugs.empty') }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+

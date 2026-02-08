@@ -1,0 +1,52 @@
+<nav class="navbar">
+  <div class="navbar-left">
+    <button type="button" class="menu-toggle" (click)="toggleSidebarMenu()" [title]="translate('navbar.menu')" aria-label="فتح القائمة">
+      <i class="bi bi-list"></i>
+    </button>
+    <div class="logo">
+      <div class="logo-icon-wrapper">
+        <i class="bi bi-crosshair"></i>
+      </div>
+      <span class="logo-text">Cliniva</span>
+    </div>
+  </div>
+
+  <div class="navbar-right">
+    <a routerLink="/notifications" class="nav-icon notification-icon" [title]="translate('navbar.notifications')">
+      <i class="bi bi-bell"></i>
+      <span class="notification-badge" *ngIf="unreadCount > 0">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+    </a>
+
+    <div class="language-dropdown" (click)="$event.stopPropagation()">
+      <button class="nav-icon language-btn" (click)="toggleLanguageMenu()" [title]="translate('navbar.language')">
+        <i class="bi bi-translate"></i>
+        <span class="language-code" *ngIf="!isMobile()">{{ currentLanguage.toUpperCase() }}</span>
+      </button>
+      <div class="language-menu" *ngIf="isLanguageMenuOpen" (click)="$event.stopPropagation()">
+        <button
+          class="language-option"
+          [class.active]="currentLanguage === 'ar'"
+          (click)="switchLanguage('ar')">
+          <span class="flag">🇸🇦</span>
+          <span class="lang-text">العربية</span>
+        </button>
+        <button
+          class="language-option"
+          [class.active]="currentLanguage === 'en'"
+          (click)="switchLanguage('en')">
+          <span class="flag">🇬🇧</span>
+          <span class="lang-text">English</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="user-info" *ngIf="currentUser">
+      <span class="username" *ngIf="!isMobile()">{{ getUserName() }}</span>
+      <div class="user-avatar-wrapper">
+        <img [src]="getUserImage()" [alt]="getUserName()" class="user-avatar"
+             [title]="getUserName()">
+        <div class="user-status"></div>
+      </div>
+    </div>
+  </div>
+</nav>

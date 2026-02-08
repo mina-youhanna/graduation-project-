@@ -1,0 +1,86 @@
+<div class="notifications-container" [attr.dir]="translationService.getDirection()">
+  <div class="notifications-header">
+    <h2>{{ translate('notifications.title') }}</h2>
+    <div class="header-actions">
+      <button class="btn btn-outline-primary btn-sm" (click)="markAllAsRead()" *ngIf="getUnreadCount() > 0">
+        <i class="bi bi-check-all"></i>
+        {{ translate('notifications.markAllRead') }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="filter-tabs">
+    <button 
+      class="filter-tab" 
+      [class.active]="filterType === 'all'"
+      (click)="onFilterChange('all')">
+      {{ translate('notifications.all') }} ({{ notifications.length }})
+    </button>
+    <button 
+      class="filter-tab" 
+      [class.active]="filterType === 'unread'"
+      (click)="onFilterChange('unread')">
+      {{ translate('notifications.unread') }} ({{ getUnreadCount() }})
+    </button>
+    <button 
+      class="filter-tab" 
+      [class.active]="filterType === 'read'"
+      (click)="onFilterChange('read')">
+      {{ translate('notifications.read') }} ({{ notifications.length - getUnreadCount() }})
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">{{ translate('common.loading') }}</span>
+    </div>
+    <p>{{ translate('notifications.loading') }}</p>
+  </div>
+
+  <!-- Notifications List -->
+  <div class="notifications-list" *ngIf="!isLoading">
+    <div class="notification-item" 
+         *ngFor="let notification of filteredNotifications"
+         [class.unread]="!notification.read"
+         [class.clickable]="notification.route"
+         [ngClass]="getNotificationTypeClass(notification.type || 'info')"
+         (click)="onNotificationClick(notification)">
+      <div class="notification-icon">
+        <i class="bi" [ngClass]="notification.icon || 'bi-bell'"></i>
+      </div>
+      
+      <div class="notification-content">
+        <div class="notification-header">
+          <h4 class="notification-title">{{ translateNotification(notification).title || translate('notifications.title') }}</h4>
+          <span class="notification-time">{{ notification.date ? getTimeAgo(notification.date) : '' }}</span>
+        </div>
+        <p class="notification-message">{{ translateNotification(notification).message || '' }}</p>
+      </div>
+
+      <div class="notification-actions" (click)="$event.stopPropagation()">
+        <button 
+          class="btn-icon" 
+          *ngIf="!notification.read"
+          (click)="markAsRead(notification, $event)"
+          [title]="translate('notifications.markAsRead')">
+          <i class="bi bi-check"></i>
+        </button>
+        <button 
+          class="btn-icon btn-icon-danger" 
+          (click)="deleteNotification(notification.id)"
+          [title]="translate('common.delete')">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="filteredNotifications.length === 0">
+      <i class="bi bi-bell-slash"></i>
+      <p>{{ translate('notifications.empty') }}</p>
+    </div>
+  </div>
+</div>
+

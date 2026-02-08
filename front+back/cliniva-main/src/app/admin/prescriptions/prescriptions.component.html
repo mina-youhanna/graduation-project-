@@ -1,0 +1,188 @@
+<div class="prescriptions-container" [attr.dir]="translationService.getDirection()">
+  <div class="page-header">
+    <h2>{{ translate('prescriptions.title') }}</h2>
+    <button class="btn btn-primary" (click)="toggleForm()" *ngIf="userRole !== 'patient'">
+      <i class="bi bi-plus-circle"></i>
+      {{ showForm ? translate('common.cancel') : translate('prescriptions.addNew') }}
+    </button>
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage" role="alert">
+    <i class="bi bi-check-circle"></i> {{ successMessage }}
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMessage" role="alert">
+    <i class="bi bi-exclamation-circle"></i> {{ errorMessage }}
+  </div>
+
+  <!-- Today's Appointments (Doctor only) -->
+  <div *ngIf="userRole === 'doctor'" class="today-appointments-section mb-4">
+    <div class="card">
+      <div class="card-header">
+        <h5><i class="bi bi-calendar-day"></i> {{ translate('prescriptions.todayAppointments') }}</h5>
+      </div>
+      <div class="card-body">
+        <div *ngIf="isLoadingAppointments" class="text-center py-3">
+          <div class="spinner-border spinner-border-sm text-primary"></div>
+          <p class="mt-2">{{ translate('common.loading') }}</p>
+        </div>
+        <div *ngIf="!isLoadingAppointments">
+          <div *ngIf="todayAppointments.length === 0" class="alert alert-info">
+            <i class="bi bi-info-circle"></i> {{ translate('prescriptions.noAppointmentsToday') }}
+          </div>
+          <div *ngIf="todayAppointments.length > 0" class="appointments-list-today">
+            <div class="appointment-item-today" *ngFor="let appointment of todayAppointments" (click)="selectPatientFromAppointment(appointment)">
+              <div class="appointment-time-badge">
+                <i class="bi bi-clock"></i>
+                <strong>{{ appointment.appointmentTime }}</strong>
+              </div>
+              <div class="appointment-patient-info">
+                <h6>{{ appointment.patientName }}</h6>
+                <p class="text-muted mb-0">
+                  <i class="bi bi-envelope"></i> {{ appointment.patientEmail }}
+                </p>
+                <p class="text-muted mb-0" *ngIf="appointment.reason">
+                  <i class="bi bi-file-text"></i> {{ appointment.reason }}
+                </p>
+              </div>
+              <div class="appointment-action">
+                <button class="btn btn-sm btn-primary" (click)="selectPatientFromAppointment(appointment); $event.stopPropagation()">
+                  <i class="bi bi-file-medical"></i> {{ translate('prescriptions.createPrescription') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prescription Form (Doctor only) -->
+  <div class="prescription-form-card" *ngIf="showForm && userRole !== 'patient'">
+    <h3>{{ selectedPrescription ? translate('prescriptions.edit') : translate('prescriptions.addNew') }}</h3>
+    <form [formGroup]="prescriptionForm" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>{{ translate('prescriptions.patient') }} *</label>
+            <select
+              formControlName="patient_id"
+              class="form-control"
+              [class.is-invalid]="prescriptionForm.get('patient_id')?.invalid && prescriptionForm.get('patient_id')?.touched"
+            >
+              <option value="">{{ translate('prescriptions.selectPatient') }}</option>
+              <option *ngFor="let patient of patients" [value]="patient.id">
+                {{ patient.name }} ({{ patient.email }})
+              </option>
+            </select>
+            <div class="invalid-feedback" *ngIf="prescriptionForm.get('patient_id')?.invalid && prescriptionForm.get('patient_id')?.touched">
+              {{ translate('prescriptions.patientRequired') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>{{ translate('prescriptions.image') }}</label>
+            <input
+              type="file"
+              accept="image/*"
+              class="form-control"
+              (change)="onFileSelected($event)"
+            />
+            <small class="form-text text-muted">{{ translate('prescriptions.uploadImage') }}</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>{{ translate('prescriptions.notes') }}</label>
+        <textarea
+          formControlName="notes"
+          class="form-control"
+          rows="4"
+          [placeholder]="translate('prescriptions.notesPlaceholder')"
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+          <span *ngIf="!isSubmitting">{{ selectedPrescription ? translate('prescriptions.update') : translate('prescriptions.create') }}</span>
+          <span *ngIf="isSubmitting">
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            {{ translate('prescriptions.saving') }}
+          </span>
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="resetForm()">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Prescriptions List -->
+  <div class="prescriptions-list">
+    <div class="card" *ngIf="isLoading">
+      <div class="card-body text-center">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3">{{ translate('prescriptions.loading') }}</p>
+      </div>
+    </div>
+
+    <div class="prescriptions-grid" *ngIf="!isLoading">
+      <div class="prescription-card" *ngFor="let prescription of prescriptions">
+        <div class="prescription-header">
+          <div class="prescription-info">
+            <h4>{{ translate('prescriptions.prescriptionNumber') }}{{ prescription.id }}</h4>
+            <p class="text-muted">
+              {{ translate('prescriptions.patient') }}: {{ prescription.patient?.name || 'N/A' }}<br>
+              {{ translate('prescriptions.doctor') }}: {{ prescription.doctor?.name || 'N/A' }}
+            </p>
+          </div>
+          <span class="status-badge" [ngClass]="getStatusClass(prescription.status)">
+            {{ getStatusText(prescription.status) }}
+          </span>
+        </div>
+
+        <div class="prescription-body">
+          <div class="info-row" *ngIf="prescription.notes">
+            <i class="bi bi-file-text"></i>
+            <span><strong>{{ translate('prescriptions.notes') }}:</strong> {{ prescription.notes }}</span>
+          </div>
+          <div class="info-row" *ngIf="prescription.image_path">
+            <i class="bi bi-image"></i>
+            <span><strong>{{ translate('prescriptions.image') }}:</strong> 
+              <a [href]="prescription.image_path" target="_blank" class="text-primary ms-2">
+                {{ translate('prescriptions.viewImage') }}
+              </a>
+            </span>
+          </div>
+          <div class="info-row" *ngIf="prescription.created_at">
+            <i class="bi bi-calendar"></i>
+            <span><strong>{{ translate('common.date') }}:</strong> {{ prescription.created_at | date:'short' }}</span>
+          </div>
+
+          <div class="info-row" *ngIf="prescription.items && prescription.items.length > 0">
+            <i class="bi bi-capsules"></i>
+            <span><strong>{{ translate('prescriptions.items') }}:</strong> {{ prescription.items.length }} {{ prescription.items.length === 1 ? translate('prescriptions.itemsCount') : translate('prescriptions.itemsCountPlural') }}</span>
+          </div>
+        </div>
+
+        <div class="prescription-actions" *ngIf="userRole !== 'patient'">
+          <button class="btn btn-sm btn-primary" (click)="editPrescription(prescription)">
+            <i class="bi bi-pencil"></i> {{ translate('common.edit') }}
+          </button>
+          <button class="btn btn-sm btn-danger" (click)="deletePrescription(prescription.id!)" *ngIf="prescription.id">
+            <i class="bi bi-trash"></i> {{ translate('common.delete') }}
+          </button>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="prescriptions.length === 0">
+        <i class="bi bi-file-medical"></i>
+        <p>{{ translate('prescriptions.empty') }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>Cliniva - نظام إدارة المستشفى</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <meta name="description" content="نظام إدارة المستشفى والمرضى">
+  <meta name="theme-color" content="#007bff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Cliniva">
+
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Apple Touch Icons -->
+  <link rel="apple-touch-icon" href="/favicon.ico">
+</head>
+<body>
+  <app-root></app-root>
+
+  <script>
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/service-worker.js')
+          .then((registration) => {
+            console.log('Service Worker registered successfully:', registration.scope);
+            console.log('Service Worker state:', registration.active?.state);
+            console.log('Service Worker controller:', navigator.serviceWorker.controller);
+
+            // Wait for Service Worker to be ready
+            if (registration.installing) {
+              registration.installing.addEventListener('statechange', () => {
+                if (registration.installing?.state === 'activated') {
+                  console.log('Service Worker activated');
+                  // Force Service Worker to take control
+                  navigator.serviceWorker.controller?.postMessage({ type: 'SKIP_WAITING' });
+                }
+              });
+            }
+
+            // Check for updates
+            registration.addEventListener('updatefound', () => {
+              const newWorker = registration.installing;
+              if (newWorker) {
+                newWorker.addEventListener('statechange', () => {
+                  if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                    // New service worker available
+                    console.log('New service worker available');
+                  }
+                });
+              }
+            });
+          })
+          .catch((error) => {
+            console.error('Service Worker registration failed:', error);
+          });
+
+        // Listen for service worker updates
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          console.log('Service Worker controller changed');
+          // Don't reload automatically, just log
+        });
+
+        // Check if Service Worker is ready
+        navigator.serviceWorker.ready.then((registration) => {
+          console.log('Service Worker ready, can show notifications:', registration);
+        });
+      });
+    }
+
+    // Request notification permission on page load (if not already granted)
+    if ('Notification' in window && Notification.permission === 'default') {
+      // Will be requested by the app when user is authenticated
+      console.log('Notification permission is default, will request when authenticated');
+    }
+  </script>
+</body>
+</html>

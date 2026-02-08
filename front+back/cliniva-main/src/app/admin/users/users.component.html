@@ -1,0 +1,96 @@
+<div class="users-container" [attr.dir]="translationService.getDirection()">
+  <div class="page-header">
+    <h2>{{ translate('sidebar.usersManagement') }}</h2>
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage" role="alert">
+    <i class="bi bi-check-circle"></i> {{ successMessage }}
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMessage" role="alert">
+    <i class="bi bi-exclamation-circle"></i> {{ errorMessage }}
+  </div>
+
+  <!-- Users List -->
+  <div class="users-list">
+    <div class="card" *ngIf="isLoading">
+      <div class="card-body text-center">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">{{ translate('common.loading') }}</span>
+        </div>
+        <p class="mt-3">{{ translate('users.loading') }}</p>
+      </div>
+    </div>
+
+    <div class="users-table-container" *ngIf="!isLoading">
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th>{{ translate('users.id') }}</th>
+            <th>{{ translate('users.name') }}</th>
+            <th>{{ translate('users.email') }}</th>
+            <th>{{ translate('users.role') }}</th>
+            <th>{{ translate('users.status') }}</th>
+            <th>{{ translate('users.created') }}</th>
+            <th>{{ translate('users.actions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of users">
+            <td [attr.data-label]="translate('users.id')">{{ user.id }}</td>
+            <td [attr.data-label]="translate('users.name')">{{ user.name }}</td>
+            <td [attr.data-label]="translate('users.email')">{{ user.email }}</td>
+            <td [attr.data-label]="translate('users.role')">
+              <span class="role-badge" [ngClass]="getRoleClass(user.role)">
+                {{ user.role }}
+              </span>
+            </td>
+            <td [attr.data-label]="translate('users.status')">
+              <span class="status-badge" [ngClass]="user.approved ? 'status-approved' : 'status-pending'">
+                {{ user.approved ? translate('approval.approved') : translate('approval.pending') }}
+              </span>
+            </td>
+            <td [attr.data-label]="translate('users.created')">{{ user.created_at | date:'short' }}</td>
+            <td [attr.data-label]="translate('users.actions')">
+              <div class="user-actions">
+                <!-- Approval Actions for Doctors and Pharmacists -->
+                <button 
+                  class="btn btn-sm btn-success" 
+                  *ngIf="!user.approved && (user.role === 'doctor' || user.role === 'pharmacist' || user.original_role === 'doctor' || user.original_role === 'pharmacist')"
+                  (click)="approveUser(user.id)">
+                  <i class="bi bi-check-circle"></i> {{ translate('approval.approve') }}
+                </button>
+                <button 
+                  class="btn btn-sm btn-danger" 
+                  *ngIf="user.approved && (user.role === 'doctor' || user.role === 'pharmacist' || user.original_role === 'doctor' || user.original_role === 'pharmacist')"
+                  (click)="rejectUser(user.id)">
+                  <i class="bi bi-x-circle"></i> {{ translate('approval.reject') }}
+                </button>
+                
+                <!-- Admin Actions -->
+                <button 
+                  class="btn btn-sm btn-info" 
+                  *ngIf="user.role !== 'admin' && user.approved"
+                  (click)="makeAdmin(user.id)">
+                  <i class="bi bi-shield-check"></i> {{ translate('users.makeAdmin') }}
+                </button>
+                <button 
+                  class="btn btn-sm btn-warning" 
+                  *ngIf="user.role === 'admin'"
+                  (click)="removeAdmin(user.id)">
+                  <i class="bi bi-shield-x"></i> {{ translate('users.removeAdmin') }}
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="empty-state" *ngIf="users.length === 0">
+        <i class="bi bi-people"></i>
+        <p>{{ translate('users.empty') }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+

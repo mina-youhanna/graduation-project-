@@ -1,0 +1,177 @@
+<div class="landing" dir="rtl">
+  <!-- Navbar -->
+  <nav class="landing-nav" [class.scrolled]="navScrolled">
+    <div class="nav-container">
+      <a routerLink="/" class="nav-logo" (click)="closeMobileMenu()">
+        <div class="nav-logo-icon">
+          <i class="bi bi-hospital"></i>
+        </div>
+        <span class="nav-logo-text">معهد جنوب مصر للأورام</span>
+      </a>
+
+      <button type="button" class="nav-toggle" (click)="toggleMobileMenu()" [attr.aria-expanded]="mobileMenuOpen" aria-label="القائمة">
+        <i class="bi" [class.bi-list]="!mobileMenuOpen" [class.bi-x-lg]="mobileMenuOpen"></i>
+      </button>
+
+      <div class="nav-links" [class.open]="mobileMenuOpen">
+        <a (click)="scrollTo('hero')" class="nav-link">الرئيسية</a>
+        <a (click)="scrollTo('services')" class="nav-link">الخدمات</a>
+        <a (click)="scrollTo('about')" class="nav-link">عن المعهد</a>
+        <a (click)="scrollTo('cta')" class="nav-link">تواصل</a>
+        <div class="nav-actions">
+          <a routerLink="/login" class="btn-nav btn-nav-primary" (click)="closeMobileMenu()">تسجيل الدخول</a>
+          <a routerLink="/register" class="btn-nav btn-nav-outline" (click)="closeMobileMenu()">إنشاء حساب</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <i class="bi bi-building"></i>
+        <span>جامعة أسيوط</span>
+      </div>
+      <h1 class="hero-title">
+        <span class="hero-title-main">معهد جنوب مصر للأورام</span>
+        <span class="hero-title-sub">أسيوط</span>
+      </h1>
+      <p class="hero-tagline">رعاية متكاملة · أمل · حياة — نظام إدارة الرعاية الصحية بمعهد جنوب مصر للأورام</p>
+      <div class="hero-actions">
+        <a routerLink="/dashboard" class="btn-hero btn-dashboard">
+          <i class="bi bi-grid-3x3-gap"></i>
+          الدخول للنظام
+        </a>
+        <a routerLink="/login" class="btn-hero btn-primary">
+          <i class="bi bi-box-arrow-in-left"></i>
+          تسجيل الدخول
+        </a>
+        <a routerLink="/register" class="btn-hero btn-outline">
+          <i class="bi bi-person-plus"></i>
+          إنشاء حساب
+        </a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="visual-ring ring-1"></div>
+      <div class="visual-ring ring-2"></div>
+      <div class="visual-icon">
+        <i class="bi bi-heart-pulse-fill"></i>
+      </div>
+    </div>
+  </header>
+
+  <!-- عن المعهد — فقرات -->
+  <section class="about-institute" id="about">
+    <div class="container">
+      <h2 class="section-title">عن معهد جنوب مصر للأورام</h2>
+      <div class="about-content">
+        <p class="about-lead">
+          معهد جنوب مصر للأورام بأسيوط هو أحد الصروح الطبية الرائدة التابعة لجامعة أسيوط، ويُعدّ مركزاً متخصصاً في تشخيص وعلاج الأورام وخدمة آلاف المرضى من محافظات الصعيد وجمهورية مصر العربية.
+        </p>
+        <p>
+          تأسس المعهد ليكون نافذة أمل للمرضى وأسرهم، حيث يجمع بين أحدث التقنيات الطبية وفريق عمل متخصص من الأطباء والتمريض والفنيين. نقدّم رعاية شاملة تشمل التشخيص الدقيق، العلاج الكيماوي والإشعاعي والجراحي، ومتابعة ما بعد العلاج، إلى جانب الدعم النفسي والاجتماعي للمرضى.
+        </p>
+        <p>
+          يقع المعهد في حي غرب أسيوط، ويمتدّ عمره لأكثر من خمسة وعشرين عاماً من العطاء. نلتزم بمعايير الجودة والسلامة العالمية، ونعمل على تطوير خدماتنا الإلكترونية—ومنها هذا النظام—لتسهيل حجز المواعيد، متابعة الوصفات، وحجز الأدوية من الصيدلية، لتحقيق راحة أكبر للمواطن وضمان استمرارية الرعاية.
+        </p>
+      </div>
+      <h2 class="section-title">أرقامنا</h2>
+      <p class="section-subtitle">نخدم آلاف المرضى سنوياً من صعيد مصر</p>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+          <span class="stat-number">60,000+</span>
+          <span class="stat-label">مريض سنوياً</span>
+        </div>
+        <div class="stat-item">
+          <div class="stat-icon"><i class="bi bi-calendar-check"></i></div>
+          <span class="stat-number">25+</span>
+          <span class="stat-label">عاماً من العطاء</span>
+        </div>
+        <div class="stat-item">
+          <div class="stat-icon"><i class="bi bi-geo-alt-fill"></i></div>
+          <span class="stat-number">صعيد مصر</span>
+          <span class="stat-label">خدمة محافظات الجنوب</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- رؤيتنا ورسالتنا -->
+  <section class="vision-section">
+    <div class="container">
+      <h2 class="section-title">رؤيتنا ورسالتنا</h2>
+      <div class="vision-grid">
+        <div class="vision-card">
+          <div class="vision-icon"><i class="bi bi-eye"></i></div>
+          <h3>رؤيتنا</h3>
+          <p>أن نكون المرجع الأول في علاج الأورام بجنوب مصر وصعيدها، وأن نقدّم رعاية طبية متميزة ومتاحة للجميع، مع الاستمرار في التطوير والبحث العلمي لتحسين مخرجات العلاج وجودة الحياة للمرضى.</p>
+        </div>
+        <div class="vision-card">
+          <div class="vision-icon"><i class="bi bi-bullseye"></i></div>
+          <h3>رسالتنا</h3>
+          <p>تقديم رعاية صحية متكاملة ومتخصصة لمرضى الأورام من خلال فريق عمل مؤهل وتقنيات حديثة، مع الالتزام بالدقة والأمان والسرية، وتبسيط الإجراءات عبر الخدمات الإلكترونية لراحة المريض وأسرته.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="features" id="services">
+    <div class="container">
+      <h2 class="section-title">ما نقدمه في النظام</h2>
+      <p class="section-subtitle">إدارة مواعيد، وصفات، صيدلية، وإشعارات في مكان واحد</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-calendar-event"></i></div>
+          <h3>حجز المواعيد</h3>
+          <p>حجز وإدارة المواعيد بسهولة مع فريق المعهد</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-file-medical"></i></div>
+          <h3>الوصفات الطبية</h3>
+          <p>متابعة الوصفات والعلاجات من مكان واحد</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-capsule"></i></div>
+          <h3>الصيدلية والأدوية</h3>
+          <p>حجز الأدوية ومتابعة توفرها</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-bell"></i></div>
+          <h3>الإشعارات</h3>
+          <p>تنبيهات بمواعيدك وتحديثات العلاج</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="cta">
+    <div class="cta-bg"></div>
+    <div class="container cta-content">
+      <h2>ابدأ الآن</h2>
+      <p>سجّل دخولك أو أنشئ حساباً للاستفادة من خدمات المعهد الإلكترونية: حجز المواعيد، متابعة الوصفات، حجز الأدوية من الصيدلية، واستلام الإشعارات بكل يسر.</p>
+      <div class="cta-buttons">
+        <a routerLink="/dashboard" class="btn-cta btn-cta-primary">الدخول للنظام</a>
+        <a routerLink="/login" class="btn-cta btn-cta-outline">تسجيل الدخول</a>
+        <a routerLink="/register" class="btn-cta btn-cta-outline">إنشاء حساب</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <i class="bi bi-heart-pulse-fill"></i>
+          <span>معهد جنوب مصر للأورام — أسيوط</span>
+        </div>
+        <p class="footer-copy">© نظام إدارة الرعاية الصحية — معهد جنوب مصر للأورام، جامعة أسيوط</p>
+      </div>
+    </div>
+  </footer>
+</div>

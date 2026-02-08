@@ -1,0 +1,249 @@
+<div class="doctors-container" [attr.dir]="translationService.getDirection()">
+  <div class="page-header">
+    <h2>{{ translate('doctors.title') }}</h2>
+    <button class="btn btn-primary" (click)="toggleForm()">
+      <i class="bi bi-plus-circle"></i>
+      {{ showForm ? translate('common.cancel') : translate('doctors.addNew') }}
+    </button>
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage" role="alert">
+    <i class="bi bi-check-circle"></i> {{ successMessage }}
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMessage" role="alert">
+    <i class="bi bi-exclamation-circle"></i> {{ errorMessage }}
+  </div>
+
+  <!-- Doctor Form -->
+  <div class="doctor-form-card" *ngIf="showForm">
+    <h3>{{ selectedDoctor ? translate('doctors.edit') : translate('doctors.addNew') }}</h3>
+    <form [formGroup]="doctorForm" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>{{ translate('doctors.name') }} *</label>
+            <input
+              type="text"
+              formControlName="name"
+              class="form-control"
+              [class.is-invalid]="doctorForm.get('name')?.invalid && doctorForm.get('name')?.touched"
+              [placeholder]="translate('doctors.namePlaceholder')"
+            />
+            <div class="invalid-feedback" *ngIf="doctorForm.get('name')?.invalid && doctorForm.get('name')?.touched">
+              {{ translate('doctors.nameRequired') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>{{ translate('common.email') }} *</label>
+            <input
+              type="email"
+              formControlName="email"
+              class="form-control"
+              [class.is-invalid]="doctorForm.get('email')?.invalid && doctorForm.get('email')?.touched"
+              [placeholder]="translate('auth.emailPlaceholder')"
+            />
+            <div class="invalid-feedback" *ngIf="doctorForm.get('email')?.invalid && doctorForm.get('email')?.touched">
+              {{ translate('auth.emailRequired') }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>{{ translate('common.phone') }} *</label>
+            <input
+              type="tel"
+              formControlName="phone"
+              class="form-control"
+              [class.is-invalid]="doctorForm.get('phone')?.invalid && doctorForm.get('phone')?.touched"
+              [placeholder]="translate('auth.phonePlaceholder')"
+            />
+            <div class="invalid-feedback" *ngIf="doctorForm.get('phone')?.invalid && doctorForm.get('phone')?.touched">
+              {{ translate('auth.phoneRequired') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>{{ translate('doctors.specialization') }} *</label>
+            <input
+              type="text"
+              formControlName="specialization"
+              class="form-control"
+              [class.is-invalid]="doctorForm.get('specialization')?.invalid && doctorForm.get('specialization')?.touched"
+              [placeholder]="translate('doctors.specializationPlaceholder')"
+            />
+            <div class="invalid-feedback" *ngIf="doctorForm.get('specialization')?.invalid && doctorForm.get('specialization')?.touched">
+              {{ translate('doctors.specializationRequired') }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>{{ translate('doctors.department') }} *</label>
+            <input
+              type="text"
+              formControlName="department"
+              class="form-control"
+              [class.is-invalid]="doctorForm.get('department')?.invalid && doctorForm.get('department')?.touched"
+              [placeholder]="translate('doctors.departmentPlaceholder')"
+            />
+            <div class="invalid-feedback" *ngIf="doctorForm.get('department')?.invalid && doctorForm.get('department')?.touched">
+              {{ translate('doctors.departmentRequired') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>{{ translate('doctors.experience') }} *</label>
+            <input
+              type="number"
+              formControlName="experience"
+              class="form-control"
+              [class.is-invalid]="doctorForm.get('experience')?.invalid && doctorForm.get('experience')?.touched"
+              [placeholder]="translate('doctors.experiencePlaceholder')"
+              min="0"
+            />
+            <div class="invalid-feedback" *ngIf="doctorForm.get('experience')?.invalid && doctorForm.get('experience')?.touched">
+              {{ translate('doctors.experienceRequired') }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>{{ translate('doctors.qualification') }} *</label>
+            <input
+              type="text"
+              formControlName="qualification"
+              class="form-control"
+              [class.is-invalid]="doctorForm.get('qualification')?.invalid && doctorForm.get('qualification')?.touched"
+              [placeholder]="translate('doctors.qualificationPlaceholder')"
+            />
+            <div class="invalid-feedback" *ngIf="doctorForm.get('qualification')?.invalid && doctorForm.get('qualification')?.touched">
+              {{ translate('doctors.qualificationRequired') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>{{ translate('common.status') }} *</label>
+            <select
+              formControlName="status"
+              class="form-control"
+            >
+              <option value="active">{{ translate('doctors.statusActive') }}</option>
+              <option value="inactive">{{ translate('doctors.statusInactive') }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>{{ translate('doctors.bio') }}</label>
+        <textarea
+          formControlName="bio"
+          class="form-control"
+          rows="4"
+          [placeholder]="translate('doctors.bioPlaceholder')"
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+          <span *ngIf="!isSubmitting">{{ translate('common.save') }}</span>
+          <span *ngIf="isSubmitting">
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            {{ translate('common.loading') }}
+          </span>
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="resetForm()">{{ translate('common.cancel') }}</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Doctors List -->
+  <div class="doctors-list">
+    <div class="card" *ngIf="isLoading">
+      <div class="card-body text-center">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">{{ translate('common.loading') }}</span>
+        </div>
+        <p class="mt-3">{{ translate('doctors.loading') }}</p>
+      </div>
+    </div>
+
+    <div class="doctors-grid" *ngIf="!isLoading">
+      <div class="doctor-card" *ngFor="let doctor of doctors">
+        <div class="doctor-header">
+          <div class="doctor-avatar">
+            <i class="bi bi-person-badge"></i>
+          </div>
+          <div class="doctor-info">
+            <h4>{{ doctor.name }}</h4>
+            <p class="specialization">{{ doctor.specialization }}</p>
+            <span class="status-badge" [ngClass]="getStatusClass(doctor.status || 'active')">
+              {{ getStatusText(doctor.status || 'active') }}
+            </span>
+          </div>
+        </div>
+
+        <div class="doctor-body">
+          <div class="info-row">
+            <i class="bi bi-envelope"></i>
+            <span>{{ doctor.email }}</span>
+          </div>
+          <div class="info-row">
+            <i class="bi bi-phone"></i>
+            <span>{{ doctor.phone }}</span>
+          </div>
+          <div class="info-row">
+            <i class="bi bi-building"></i>
+            <span><strong>{{ translate('doctors.department') }}:</strong> {{ doctor.department }}</span>
+          </div>
+          <div class="info-row">
+            <i class="bi bi-award"></i>
+            <span><strong>{{ translate('doctors.qualification') }}:</strong> {{ doctor.qualification }}</span>
+          </div>
+          <div class="info-row">
+            <i class="bi bi-calendar-check"></i>
+            <span><strong>{{ translate('doctors.experience') }}:</strong> {{ doctor.experience }} {{ translationService.isRTL() ? 'سنة' : 'years' }}</span>
+          </div>
+          <div class="info-row" *ngIf="doctor.bio">
+            <i class="bi bi-file-text"></i>
+            <span class="bio-text">{{ doctor.bio }}</span>
+          </div>
+        </div>
+
+        <div class="doctor-actions">
+          <button class="btn btn-sm btn-primary" (click)="editDoctor(doctor)">
+            <i class="bi bi-pencil"></i> {{ translate('common.edit') }}
+          </button>
+          <button class="btn btn-sm btn-danger" (click)="deleteDoctor(doctor.id)" *ngIf="doctor.id">
+            <i class="bi bi-trash"></i> {{ translate('common.delete') }}
+          </button>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="doctors.length === 0">
+        <i class="bi bi-person-x"></i>
+        <p>{{ translate('doctors.empty') }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
